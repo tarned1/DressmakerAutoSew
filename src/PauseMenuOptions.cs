@@ -24,6 +24,7 @@ namespace DressmakerAutoSew
         const string ToggleName = "AutoSewToggle";
         const string SliderName = "AutoSewSpeedSlider";
 
+<<<<<<< HEAD
         /// <summary>
         /// The three extra switches: object names and labels.
         /// </summary>
@@ -36,11 +37,12 @@ namespace DressmakerAutoSew
         /// triggering change handlers.
         /// </summary>
         static GameObject _stopRow;
+=======
+>>>>>>> master
         static Toggle _toggle;
         static Slider _slider;
         static GameObject _sliderRow;
         static GameObject _panel;
-        static readonly Toggle[] _switches = new Toggle[3];
         static bool _refreshing;
         static bool _buttonPlaced;
 
@@ -92,13 +94,6 @@ namespace DressmakerAutoSew
                     _slider.wholeNumbers = false;
                     _slider.SetValueWithoutNotify(Plugin.Speed);
                 }
-                for (int i = 0; i < _switches.Length; i++)
-                {
-                    if (_switches[i] != null)
-                        _switches[i].SetIsOnWithoutNotify(SwitchValue(i));
-                }
-                if (_stopRow != null)
-                    _stopRow.SetActive(Plugin.ManualAutomationActive);
                 ApplySpeedVisibility();
             }
             finally
@@ -353,18 +348,6 @@ namespace DressmakerAutoSew
             {
                 StripPersistent(button.onClick);
                 button.onClick.AddListener(Close);
-                if (_sliderRow != null)
-                {
-                    _stopRow = UnityEngine.Object.Instantiate(button.gameObject, _sliderRow.transform.parent);
-                    _stopRow.name = "AutoSewStopManual";
-                    AdoptRow(_stopRow);
-                    var stop = _stopRow.GetComponent<Button>() ?? _stopRow.GetComponentInChildren<Button>(true);
-                    StripPersistent(stop.onClick);
-                    stop.onClick.AddListener(Plugin.StopManualAutomation);
-                    ForceLabel(_stopRow, "Stop (F4)", null);
-                    StyleRow(_stopRow);
-                    _stopRow.SetActive(false);
-                }
             }
         }
 
@@ -548,11 +531,6 @@ namespace DressmakerAutoSew
             _toggle = BuildToggle(content, assist, ToggleName, "Auto sew", value => Plugin.SetEnabled(value));
             if (music != null)
                 _slider = BuildSlider(content, music);
-            for (int i = 0; i < SwitchNames.Length; i++)
-            {
-                int index = i;
-                _switches[i] = BuildToggle(content, assist, SwitchNames[i], SwitchLabels[i], value => SetSwitch(index, value));
-            }
         }
 
         /// <summary>
@@ -560,17 +538,11 @@ namespace DressmakerAutoSew
         /// </summary>
         static void BindExisting(Transform panel)
         {
-            _stopRow = FindNamed(panel, "AutoSewStopManual")?.gameObject;
             Transform toggleRow = FindNamed(panel, ToggleName);
             _toggle = toggleRow != null ? toggleRow.GetComponent<Toggle>() ?? toggleRow.GetComponentInChildren<Toggle>(true) : null;
             Transform sliderRow = FindNamed(panel, SliderName);
             _sliderRow = sliderRow != null ? sliderRow.gameObject : null;
             _slider = sliderRow != null ? sliderRow.GetComponent<Slider>() ?? sliderRow.GetComponentInChildren<Slider>(true) : null;
-            for (int i = 0; i < SwitchNames.Length; i++)
-            {
-                Transform row = FindNamed(panel, SwitchNames[i]);
-                _switches[i] = row != null ? row.GetComponent<Toggle>() ?? row.GetComponentInChildren<Toggle>(true) : null;
-            }
         }
 
         /// <summary>
@@ -946,6 +918,7 @@ namespace DressmakerAutoSew
                 fitter.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
         }
 
+<<<<<<< HEAD
         /// <summary>
         /// The setting behind switch 0, 1 or 2.
         /// </summary>
@@ -974,6 +947,8 @@ namespace DressmakerAutoSew
         /// <summary>
         /// Clones a control (or its whole row) into our window.
         /// </summary>
+=======
+>>>>>>> master
         static GameObject CloneInto(Component source, Transform parent, string name)
         {
             Transform row = source.transform.parent;
@@ -1068,10 +1043,14 @@ namespace DressmakerAutoSew
             return height;
         }
 
+<<<<<<< HEAD
         /// <summary>
         /// Replaces every text containing letters with our label, and turns off translation scripts.
         /// </summary>
         static void ForceLabel(GameObject root, string label, Transform except)
+=======
+        public static void ForceLabel(GameObject root, string label, Transform except)
+>>>>>>> master
         {
             foreach (var component in root.GetComponentsInChildren<Component>(true))
             {

@@ -25,10 +25,14 @@ namespace DressmakerAutoSew
         /// </summary>
         public const string Guid = "com.Venus.dressmaker.autosew";
         public const string Name = "Dressmaker Auto Sew";
+<<<<<<< HEAD
         /// <summary>
         /// Shown in the Mod Manager and the log. Bump it for every release.
         /// </summary>
         public const string Version = "1.6.2";
+=======
+        public const string Version = "2.0.0";
+>>>>>>> master
 
         /// <summary>
         /// Auto sew speed range: 0 is the sewing machine's slowest lever position, 1 its fastest.
@@ -51,18 +55,18 @@ namespace DressmakerAutoSew
         /// </summary>
         public static ConfigEntry<bool> EnabledEntry { get; private set; }
         public static ConfigEntry<float> SpeedEntry { get; private set; }
+<<<<<<< HEAD
         public static ConfigEntry<bool> MeasureEntry { get; private set; }
         public static ConfigEntry<bool> MannequinEntry { get; private set; }
         public static ConfigEntry<bool> PlaceEntry { get; private set; }
         public static ConfigEntry<bool> MlDataEntry { get; private set; }
+=======
+>>>>>>> master
 
         /// <summary>
         /// Quick read-only switches: true when that feature is turned on.
         /// </summary>
         public static bool Enabled => EnabledEntry != null && EnabledEntry.Value;
-        public static bool MeasureEnabled => MeasureEntry != null && MeasureEntry.Value;
-        public static bool MannequinEnabled => MannequinEntry != null && MannequinEntry.Value;
-        public static bool PlaceEnabled => PlaceEntry != null && PlaceEntry.Value;
 
         /// <summary>
         /// The current auto sew speed. Kept in memory and only saved to the .cfg every 0.35 s
@@ -100,6 +104,7 @@ namespace DressmakerAutoSew
                     "Automation-menu speed under Auto sew. 0 is the sewing machine's slowest lever, 1 is its fastest.",
                     new AcceptableValueRange<float>(SpeedMin, SpeedMax)));
 
+<<<<<<< HEAD
             MeasureEntry = Config.Bind(
                 "Auto Sew",
                 "MeasureEnabled",
@@ -120,30 +125,13 @@ namespace DressmakerAutoSew
                 "CollectMLData",
                 false,
                 "For development only. when on, pressing F9 runs the machine-learning data export.");
+=======
+>>>>>>> master
             _speed = ClampSpeed(SpeedEntry.Value);
             EnabledEntry.SettingChanged += (_, __) =>
             {
                 if (!Enabled)
                     AutoSew.Cancel();
-                PauseMenuOptions.Refresh();
-            };
-            MeasureEntry.SettingChanged += (_, __) =>
-            {
-                if (!MeasureEnabled)
-                    AutoMeasure.Cancel();
-                PauseMenuOptions.Refresh();
-            };
-            MannequinEntry.SettingChanged += (_, __) =>
-            {
-                if (!MannequinEnabled)
-                    AutoMannequin.Cancel();
-                PauseMenuOptions.Refresh();
-            };
-            PlaceEntry.SettingChanged += (_, __) => PauseMenuOptions.Refresh();
-            SpeedEntry.SettingChanged += (_, __) =>
-            {
-                if (!_speedDirty)
-                    _speed = ClampSpeed(SpeedEntry.Value);
                 PauseMenuOptions.Refresh();
             };
 
@@ -162,7 +150,10 @@ namespace DressmakerAutoSew
             var measure = AccessTools.TypeByName("PersonMeasurer");
             var measureUpdate = measure != null ? AccessTools.Method(measure, "Update") : null;
             if (measureUpdate != null)
+            {
                 TryPatch(harmony, measureUpdate, postfix: new HarmonyMethod(typeof(AutoMeasure), nameof(AutoMeasure.Tick)));
+                TryPatch(harmony, measureUpdate, postfix: new HarmonyMethod(typeof(MeasureButton), nameof(MeasureButton.Tick)));
+            }
             else
                 Log.LogWarning("PersonMeasurer was not found. Auto measure cannot run.");
 
@@ -179,7 +170,14 @@ namespace DressmakerAutoSew
                 TryPatch(harmony, cuttingUpdate, postfix: new HarmonyMethod(typeof(AutoPlace), nameof(AutoPlace.Tick)));
             else
                 Log.LogWarning("CuttingRoom was not found. Pattern placement cannot run.");
-
+            
+            var mannequinScene = AccessTools.TypeByName("MannequinScene");
+            var mannequinUpdate = mannequinScene != null ? AccessTools.Method(mannequinScene, "Update") : null;
+            if (mannequinUpdate != null)
+                TryPatch(harmony, mannequinUpdate, postfix: new HarmonyMethod(typeof(PlaceAll), nameof(PlaceAll.Tick)));
+            else
+                Log.LogWarning("MannequinScene was not found. Place all cannot run.");
+            
             var sidebar = AccessTools.TypeByName("SidebarInventory");
             var setTab = sidebar != null ? AccessTools.Method(sidebar, "SetTab") : null;
             var setTabs = sidebar != null ? AccessTools.Method(sidebar, "SetAvailableTabs") : null;
@@ -248,19 +246,16 @@ namespace DressmakerAutoSew
                     return;
                 bool mannequin = GameAccess.Bool(scene, "IsMannequinScene");
                 var measurer = GameAccess.Member(scene, "ActiveMeasurer") as MonoBehaviour;
-                if (mannequin ? MannequinEnabled : MeasureEnabled)
-                {
-                    StopManualAutomation();
-                    bool started = mannequin ? AutoMannequin.Start(scene) : AutoMeasure.Start(measurer);
-                    if (started)
-                        Log.LogInfo("F4 started auto " + (mannequin ? "mannequin." : "measure."));
-                    PauseMenuOptions.Refresh();
-                }
+                StopManualAutomation();
+                bool started = mannequin ? AutoMannequin.Start(scene) : AutoMeasure.Start(measurer);
+                if (started)
+                    Log.LogInfo("Started auto " + (mannequin ? "mannequin." : "measure."));
+                PauseMenuOptions.Refresh();
             }
             catch (Exception ex)
             {
                 StopManualAutomation();
-                Log.LogWarning("F4 automation stopped: " + ex.GetBaseException().Message);
+                Log.LogWarning("Auto measure/mannequin stopped: " + ex.GetBaseException().Message);
             }
         }
 
@@ -272,10 +267,13 @@ namespace DressmakerAutoSew
         void Update()
         {
             // Poll every frame, before the slower session maintenance check.
+<<<<<<< HEAD
             if (Input.GetKeyDown(KeyCode.F4))
                 ToggleManualAutomation();
             if (MlDataEntry.Value && Input.GetKeyDown(KeyCode.F9))
                 MlData.Run();
+=======
+>>>>>>> master
             if (Time.unscaledTime < _nextMaintenance)
                 return;
             _nextMaintenance = Time.unscaledTime + 0.25f;
@@ -343,6 +341,7 @@ namespace DressmakerAutoSew
                 EnabledEntry.Value = value;
         }
 
+<<<<<<< HEAD
         /// <summary>
         /// Turns auto measure on or off (from the Automation window).
         /// </summary>
@@ -388,6 +387,8 @@ namespace DressmakerAutoSew
         /// <summary>
         /// Sets the speed to an exact value (the slider). Saves now or marks it to be saved soon.
         /// </summary>
+=======
+>>>>>>> master
         public static void SetSpeed(float value, bool saveNow)
         {
             _speed = ClampSpeed(value);
