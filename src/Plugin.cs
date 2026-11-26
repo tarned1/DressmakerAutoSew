@@ -10,7 +10,7 @@ namespace DressmakerAutoSew
     /// <summary>
     /// The mod's entry point. BepInEx creates one Plugin object when the game starts.
     /// It creates the settings, installs the Harmony hooks that connect each feature to the game,
-    /// handles the F4 key, and runs a small maintenance check four times a second.
+    /// handles the F9 developer key, and runs a small maintenance check four times a second.
     /// Everything else lives in the feature classes (AutoSew, AutoMeasure, AutoMannequin,
     /// AutoPlace, PlaceBoard, PauseMenuOptions).
     /// </summary>
@@ -25,14 +25,10 @@ namespace DressmakerAutoSew
         /// </summary>
         public const string Guid = "com.Venus.dressmaker.autosew";
         public const string Name = "Dressmaker Auto Sew";
-<<<<<<< HEAD
         /// <summary>
         /// Shown in the Mod Manager and the log. Bump it for every release.
         /// </summary>
-        public const string Version = "1.6.2";
-=======
         public const string Version = "2.0.0";
->>>>>>> master
 
         /// <summary>
         /// Auto sew speed range: 0 is the sewing machine's slowest lever position, 1 its fastest.
@@ -55,13 +51,7 @@ namespace DressmakerAutoSew
         /// </summary>
         public static ConfigEntry<bool> EnabledEntry { get; private set; }
         public static ConfigEntry<float> SpeedEntry { get; private set; }
-<<<<<<< HEAD
-        public static ConfigEntry<bool> MeasureEntry { get; private set; }
-        public static ConfigEntry<bool> MannequinEntry { get; private set; }
-        public static ConfigEntry<bool> PlaceEntry { get; private set; }
         public static ConfigEntry<bool> MlDataEntry { get; private set; }
-=======
->>>>>>> master
 
         /// <summary>
         /// Quick read-only switches: true when that feature is turned on.
@@ -104,29 +94,11 @@ namespace DressmakerAutoSew
                     "Automation-menu speed under Auto sew. 0 is the sewing machine's slowest lever, 1 is its fastest.",
                     new AcceptableValueRange<float>(SpeedMin, SpeedMax)));
 
-<<<<<<< HEAD
-            MeasureEntry = Config.Bind(
-                "Auto Sew",
-                "MeasureEnabled",
-                false,
-                "When enabled, press F4 in the measuring screen to start or stop. The measuring tape is taken out first, then held on the bust, waist, and hips until the paper records them. It does not press confirm. The same switch is in the pause menu's Automation menu.");
-            MannequinEntry = Config.Bind(
-                "Auto Sew",
-                "MannequinEnabled",
-                false,
-                "When enabled, press F4 in the mannequin screen to start or stop. The measuring tape is taken out first, then the gears turn until bust, waist, and hips match the measurements. Confirm stays for you. The same switch is in the pause menu's Automation menu.");
-            PlaceEntry = Config.Bind(
-                "Auto Sew",
-                "PlaceEnabled",
-                false,
-                "When this is on, the cutting room sidebar gets a Layout tab beside Patterns and Fabric. Add the fabrics you want, choose the patterns for each, then press Solve.");
             MlDataEntry = Config.Bind(
                 "Developer",
                 "CollectMLData",
                 false,
                 "For development only. when on, pressing F9 runs the machine-learning data export.");
-=======
->>>>>>> master
             _speed = ClampSpeed(SpeedEntry.Value);
             EnabledEntry.SettingChanged += (_, __) =>
             {
@@ -210,12 +182,12 @@ namespace DressmakerAutoSew
         }
 
         /// <summary>
-        /// True while an F4 pass (auto measure or auto mannequin) is running.
+        /// True while an auto measure or auto mannequin pass is running.
         /// </summary>
         public static bool ManualAutomationActive => AutoMeasure.IsActive || AutoMannequin.IsActive;
 
         /// <summary>
-        /// Stops both F4 features and updates the Automation window.
+        /// Stops auto measure and auto mannequin and updates the Automation window.
         /// </summary>
         public static void StopManualAutomation()
         {
@@ -225,7 +197,7 @@ namespace DressmakerAutoSew
         }
 
         /// <summary>
-        /// What F4 does: stops a running pass, or starts the right one for the current screen
+        /// What the measuring card's button does: stops a running pass, or starts the right one for the current screen
         /// (measuring a client, or the mannequin). Only starts while the game is unpaused and the
         /// measuring screen is active, and only if that feature is switched on.
         /// </summary>
@@ -260,20 +232,15 @@ namespace DressmakerAutoSew
         }
 
         /// <summary>
-        /// Unity calls this every frame. Checks for F4 every frame. Four times a second it also refreshes
+        /// Unity calls this every frame. Checks for F9 every frame. Four times a second it also refreshes
         /// the Automation window and lets AutoMeasure and AutoMannequin check that their session is still
         /// valid (Maintain), stopping them cleanly if anything throws.
         /// </summary>
         void Update()
         {
             // Poll every frame, before the slower session maintenance check.
-<<<<<<< HEAD
-            if (Input.GetKeyDown(KeyCode.F4))
-                ToggleManualAutomation();
             if (MlDataEntry.Value && Input.GetKeyDown(KeyCode.F9))
                 MlData.Run();
-=======
->>>>>>> master
             if (Time.unscaledTime < _nextMaintenance)
                 return;
             _nextMaintenance = Time.unscaledTime + 0.25f;
@@ -341,54 +308,9 @@ namespace DressmakerAutoSew
                 EnabledEntry.Value = value;
         }
 
-<<<<<<< HEAD
-        /// <summary>
-        /// Turns auto measure on or off (from the Automation window).
-        /// </summary>
-        public static void SetMeasureEnabled(bool value)
-        {
-            if (MeasureEntry != null && MeasureEntry.Value != value)
-                MeasureEntry.Value = value;
-        }
-
-        /// <summary>
-        /// Turns auto mannequin on or off (from the Automation window).
-        /// </summary>
-        public static void SetMannequinEnabled(bool value)
-        {
-            if (MannequinEntry != null && MannequinEntry.Value != value)
-                MannequinEntry.Value = value;
-        }
-
-        /// <summary>
-        /// Turns pattern layout on or off (from the Automation window).
-        /// </summary>
-        public static void SetPlaceEnabled(bool value)
-        {
-            if (PlaceEntry != null && PlaceEntry.Value != value)
-                PlaceEntry.Value = value;
-        }
-
-        /// <summary>
-        /// Changes the speed by a small amount (W/S keys, mouse wheel). Saving can be delayed to avoid
-        /// writing the .cfg file every frame.
-        /// </summary>
-        public static void NudgeSpeed(float delta, bool saveNow)
-        {
-            if (Math.Abs(delta) < 0.0001f)
-                return;
-            _speed = ClampSpeed(_speed + delta);
-            _speedDirty = true;
-            if (saveNow)
-                FlushSpeed(force: true);
-            PauseMenuOptions.Refresh();
-        }
-
         /// <summary>
         /// Sets the speed to an exact value (the slider). Saves now or marks it to be saved soon.
         /// </summary>
-=======
->>>>>>> master
         public static void SetSpeed(float value, bool saveNow)
         {
             _speed = ClampSpeed(value);

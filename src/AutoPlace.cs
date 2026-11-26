@@ -217,15 +217,11 @@ namespace DressmakerAutoSew
             }
         }
         
-<<<<<<< HEAD
         /// <summary>
         /// Creates (once) a hidden object that belongs only to AutoSew and runs its coroutines.
         /// The game can't stop coroutines on it, unlike on its own objects.
         /// </summary>
-        static MonoBehaviour Runner()
-=======
         public static MonoBehaviour Runner()
->>>>>>> master
         {
             if (_runner == null)
             {

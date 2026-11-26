@@ -24,21 +24,10 @@ namespace DressmakerAutoSew
         const string ToggleName = "AutoSewToggle";
         const string SliderName = "AutoSewSpeedSlider";
 
-<<<<<<< HEAD
         /// <summary>
-        /// The three extra switches: object names and labels.
+        /// The window's parts: the Auto sew switch, the speed slider and its row, and the window itself.
+        /// _refreshing stops our own updates from triggering change handlers.
         /// </summary>
-        static readonly string[] SwitchNames = { "AutoMeasureToggle", "AutoMannequinToggle", "PlacePatternsToggle" };
-        static readonly string[] SwitchLabels = { "Auto measure (F4)", "Auto mannequin (F4)", "Place patterns" };
-
-        /// <summary>
-        /// The window's parts: the Stop (F4) row, the Auto sew switch, the speed slider and its row, the
-        /// window itself, and the three feature switches. _refreshing stops our own updates from
-        /// triggering change handlers.
-        /// </summary>
-        static GameObject _stopRow;
-=======
->>>>>>> master
         static Toggle _toggle;
         static Slider _slider;
         static GameObject _sliderRow;
@@ -335,8 +324,7 @@ namespace DressmakerAutoSew
         }
 
         /// <summary>
-        /// Makes the close button close our window (not the language one), and creates the Stop (F4) row
-        /// from a copy of it.
+        /// Makes the close button close our window (not the language one).
         /// </summary>
         static void WireClose(GameObject root)
         {
@@ -918,37 +906,9 @@ namespace DressmakerAutoSew
                 fitter.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
         }
 
-<<<<<<< HEAD
-        /// <summary>
-        /// The setting behind switch 0, 1 or 2.
-        /// </summary>
-        static bool SwitchValue(int index)
-        {
-            if (index == 0)
-                return Plugin.MeasureEnabled;
-            if (index == 1)
-                return Plugin.MannequinEnabled;
-            return Plugin.PlaceEnabled;
-        }
-
-        /// <summary>
-        /// Changes the setting behind switch 0, 1 or 2.
-        /// </summary>
-        static void SetSwitch(int index, bool value)
-        {
-            if (index == 0)
-                Plugin.SetMeasureEnabled(value);
-            else if (index == 1)
-                Plugin.SetMannequinEnabled(value);
-            else
-                Plugin.SetPlaceEnabled(value);
-        }
-
         /// <summary>
         /// Clones a control (or its whole row) into our window.
         /// </summary>
-=======
->>>>>>> master
         static GameObject CloneInto(Component source, Transform parent, string name)
         {
             Transform row = source.transform.parent;
@@ -1043,14 +1003,10 @@ namespace DressmakerAutoSew
             return height;
         }
 
-<<<<<<< HEAD
         /// <summary>
         /// Replaces every text containing letters with our label, and turns off translation scripts.
         /// </summary>
-        static void ForceLabel(GameObject root, string label, Transform except)
-=======
         public static void ForceLabel(GameObject root, string label, Transform except)
->>>>>>> master
         {
             foreach (var component in root.GetComponentsInChildren<Component>(true))
             {

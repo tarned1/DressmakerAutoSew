@@ -5,7 +5,7 @@ using UnityEngine;
 namespace DressmakerAutoSew
 {
     /// <summary>
-    /// Auto mannequin: on the mannequin screen, F4 turns the bust, waist and hip gears until the form
+    /// Auto mannequin: on the mannequin screen, the Auto mannequin button turns the bust, waist and hip gears until the form
     /// matches the client's measurements. It never presses Confirm.
     /// It is a feedback loop (closed-loop control): read the tape, compare with the target, turn the gear
     /// a little, repeat. Steps get smaller near the target. If the error keeps changing sign
@@ -36,7 +36,7 @@ namespace DressmakerAutoSew
         public static bool IsActive => _requested && !_halted && !_done;
 
         /// <summary>
-        /// Called by F4. Finds the active gear, its measurer and paper, and starts a pass.
+        /// Called by the Auto mannequin button. Finds the active gear, its measurer and paper, and starts a pass.
         /// </summary>
         public static bool Start(object scene)
         {

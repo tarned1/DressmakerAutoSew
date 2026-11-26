@@ -6,7 +6,7 @@ using UnityEngine;
 namespace DressmakerAutoSew
 {
     /// <summary>
-    /// Auto measure: on the measuring screen, F4 measures the client's bust, waist and hips.
+    /// Auto measure: on the measuring screen, the Auto measure button measures the client's bust, waist and hips.
     /// It is a state machine (one step per frame) that goes through three zones in order:
     /// take the tape out and wait for the camera, find the band on the body, move the tape there,
     /// hold it still for 0.6 s, check the reading didn't change, then write it with the game's own
@@ -29,7 +29,7 @@ namespace DressmakerAutoSew
         static readonly string[] Setters = { "SetBustMeasurement", "SetWaistMeasurement", "SetHipsMeasurement" };
 
         /// <summary>
-        /// True after F4 started a pass and until it is cancelled.
+        /// True after the button started a pass and until it is cancelled.
         /// </summary>
         static bool _requested;
         /// <summary>
@@ -38,7 +38,7 @@ namespace DressmakerAutoSew
         public static bool IsActive => _requested && !_halted && !_completed;
 
         /// <summary>
-        /// Called by F4. Starts a new pass on this measurer if the feature is on and a paper exists.
+        /// Called by the Auto measure button. Starts a new pass on this measurer if a paper exists.
         /// </summary>
         public static bool Start(MonoBehaviour measurer)
         {
@@ -293,7 +293,7 @@ namespace DressmakerAutoSew
         }
 
         /// <summary>
-        /// Stops the pass on request (F4, switch off, new customer) and puts the tape away.
+        /// Stops the pass on request (the Stop button, new customer) and puts the tape away.
         /// </summary>
         public static void Cancel()
         {
