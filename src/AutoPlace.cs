@@ -23,7 +23,7 @@ namespace DressmakerAutoSew
     /// Packing shapes perfectly is NP-hard, so this is a heuristic: good layouts in bounded time,
     /// not guaranteed optimal ones. The search has a time budget (NestBudgetMs).
     /// </summary>
-    public static class AutoPlace
+    public static partial class AutoPlace
     {
         /// <summary>
         /// Size of one grid square in meters (3 mm). Smaller = more precise but slower; it also sets the
@@ -906,11 +906,23 @@ namespace DressmakerAutoSew
                 _mustFinish = false;
                 Plugin.Log.LogDebug("Greedy: placed " + layout.Count + "/" + pieces.Count + " at " + _nestClock.ElapsedMilliseconds + " ms");
                 Consider(pieces, layout, layout.Count, LayoutLength(pieces, layout));
+
                 // Try filling the first big-first layout before spending the budget on more orders.
                 if (first && Best.Count < pieces.Count)
                 {
                     List<Choice> filledOrder = FillHoles(pieces, blocked, cols, rows, layout);
                     Consider(pieces, filledOrder, filledOrder.Count, LayoutLength(pieces, filledOrder));
+                }
+
+                // The learned rule (AutoPlace.Learned.cs) gets one attempt with the same big-first order.
+                // Consider keeps it only if it beats the layouts so far, so it can never make the result worse.
+                if (first && Plugin.LearnedPlacementEntry != null && Plugin.LearnedPlacementEntry.Value)
+                {
+                    List<Choice> learned = LearnedGreedy(pieces, blocked, cols, rows, order);
+                    Plugin.Log.LogInfo("Learned placement: " + learned.Count + "/" + pieces.Count + " pieces, "
+                        + LayoutLength(pieces, learned).ToString("F2") + " m (plain greedy: " + layout.Count + ", "
+                        + LayoutLength(pieces, layout).ToString("F2") + " m), " + _nestClock.ElapsedMilliseconds + " ms");
+                    Consider(pieces, learned, learned.Count, LayoutLength(pieces, learned));
                 }
                 first = false; 
             }
@@ -940,6 +952,8 @@ namespace DressmakerAutoSew
             Plugin.Log.LogDebug("Pattern nest " + _nestClock.ElapsedMilliseconds + " ms");
             _nestClock = null;
             Consider(pieces, packed, packed.Count, LayoutLength(pieces, packed));
+            Plugin.Log.LogInfo("Layout result: " + Best.Count + "/" + pieces.Count + " pieces, "
+                + LayoutLength(pieces, Best).ToString("F2") + " m");
             return new List<Choice>(Best);
         }
 

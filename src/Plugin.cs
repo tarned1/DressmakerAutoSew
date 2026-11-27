@@ -52,6 +52,7 @@ namespace DressmakerAutoSew
         public static ConfigEntry<bool> EnabledEntry { get; private set; }
         public static ConfigEntry<float> SpeedEntry { get; private set; }
         public static ConfigEntry<bool> MlDataEntry { get; private set; }
+        public static ConfigEntry<bool> LearnedPlacementEntry { get; private set; }
 
         /// <summary>
         /// Quick read-only switches: true when that feature is turned on.
@@ -99,6 +100,13 @@ namespace DressmakerAutoSew
                 "CollectMLData",
                 false,
                 "For development only. when on, pressing F9 runs the machine-learning data export.");
+
+            LearnedPlacementEntry = Config.Bind(
+                "Developer",
+                "UseLearnedPlacement",
+                false,
+                "For development only. When on, Solve also tries a placement rule learned with machine learning, and keeps it only if it is better.");
+                
             _speed = ClampSpeed(SpeedEntry.Value);
             EnabledEntry.SettingChanged += (_, __) =>
             {
