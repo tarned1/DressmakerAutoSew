@@ -442,11 +442,8 @@ namespace DressmakerAutoSew
                 _bestAbs = Mathf.Abs(error);
                 _bestLattice = current;
             }
-            if (Tenth(cm) == Tenth(target) || Mathf.Abs(error) <= 0.05f)
-            {
-                Commit(gear, paper, part, measurer, current);
+            if (Mathf.Abs(error) <= 0.03f && Commit(gear, paper, part, measurer, current))
                 return;
-            }
             if (_prevError != 0f && Mathf.Sign(_prevError) != Mathf.Sign(error) && Mathf.Abs(error) < 0.8f)
                 _flips++;
             _prevError = error;
@@ -455,10 +452,10 @@ namespace DressmakerAutoSew
                 Apply(gear, lattice, part, _bestLattice);
                 AutoMeasure.InvokeRequired(measurer, "UpdateTape", true);
                 float closest = ReadTape(measurer);
-                if (Tenth(closest) == Tenth(target) || Mathf.Abs(closest - target) <= 0.05f)
-                    Commit(gear, paper, part, measurer, _bestLattice);
-                else
-                    Halt("Auto mannequin stopped: the closest " + Parts[part] + " size did not match the target.");
+                if ((Tenth(closest) == Tenth(target) || Mathf.Abs(closest - target) <= 0.05f)
+                    && Commit(gear, paper, part, measurer, _bestLattice))
+                    return;
+                Halt("Auto mannequin stopped: the closest " + Parts[part] + " size did not match the target.");
                 return;
             }
 
@@ -480,9 +477,10 @@ namespace DressmakerAutoSew
 
         /// <summary>
         /// Sets the final gear value, re-checks the tape and the stripe, records the measurement in the game,
-        /// and marks the part as verified. Throws if anything doesn't match, which halts the pass.
+        /// and marks the part as verified. Returns false if the re-check reads slightly off target, so Turn
+        /// keeps adjusting; throws if the tape can't be lined up or read, which halts the pass.
         /// </summary>
-        static void Commit(object gear, object paper, int part, MonoBehaviour measurer, float latticeValue)
+        static bool Commit(object gear, object paper, int part, MonoBehaviour measurer, float latticeValue)
         {
             object lattice = GameAccess.Member(gear, "targetLattice");
             Apply(gear, lattice, part, latticeValue);
@@ -490,16 +488,23 @@ namespace DressmakerAutoSew
             if (!AlignTapeBand(measurer, paper, part))
                 throw new InvalidOperationException("The " + Parts[part] + " tape is not aligned with its stripe.");
             float measured = ReadTape(measurer);
-            if (float.IsNaN(measured) || float.IsInfinity(measured) || measured <= 1f
-                || (Tenth(measured) != Tenth(_targets[part]) && Mathf.Abs(measured - _targets[part]) > 0.05f))
-                throw new InvalidOperationException("The aligned " + Parts[part] + " tape does not match the target.");
+            if (float.IsNaN(measured) || float.IsInfinity(measured) || measured <= 1f)
+                throw new InvalidOperationException("The aligned " + Parts[part] + " tape could not be read.");
+            if (Tenth(measured) != Tenth(_targets[part]) && Mathf.Abs(measured - _targets[part]) > 0.05f)
+            {
+                Plugin.Log.LogInfo("Auto mannequin: " + Parts[part] + " re-check read " + measured.ToString("0.000")
+                    + " cm, target " + _targets[part].ToString("0.000") + ". Adjusting again.");
+                return false;
+            }
             object bodyPart = GameAccess.Member(gear, "bodyPart");
             AutoMeasure.InvokeRequired(paper, "SetMannequinMeasurement", bodyPart);
             if (!Close(paper, Slots[part], _targets[part]))
                 throw new InvalidOperationException("The " + Parts[part] + " measurement was not recorded at the target size.");
             _verified[part] = true;
             Plugin.Log.LogInfo("Auto mannequin " + Parts[part] + " tape reads " + ReadTape(measurer).ToString("0.0") + " cm.");
+            return true;
         }
+        
 
         /// <summary>
         /// Sets one part's value on the form's lattice, the gear's body part and the gear's visual position.

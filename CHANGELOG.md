@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.1.0 – Remove all and Recycle all
+
+### New
+- **Remove all.** A new button on the mannequin screen, with crossed seam rippers, takes every unstitched piece off the mannequin and puts it back in the pattern menu. Stitched pieces, and pieces with accessories sewn on, stay on the mannequin, the same as with the game's seam ripper. Pieces you took off by hand and left lying in the room go back to the menu too.
+- **Recycle all.** A new button in the cutting room's top toolbar, next to Cut all, recycles every cut piece that isn't on the mannequin. The recycle basket opens, the pieces fly into it, and they return to the pattern menu uncut. Click once to see how many pieces will be recycled, then again within 3 seconds to confirm. Pieces that Cut all is still cutting are left alone.
+
+### Fixed
+- Auto mannequin no longer stops after the first measurement. If the tape reads slightly off once it's lined up with its stripe, the gear keeps adjusting instead of stopping.
+- Optimize now uses the fabric you chose in the Layout tab. Before, a piece already lying on a fabric was always kept on that fabric, so moving a group to another fabric did nothing. A piece you drag to another fabric by hand still keeps the fabric you dropped it on.
+
 ## 2.0.0 – Buttons for everything
 
 ### New

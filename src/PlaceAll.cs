@@ -56,61 +56,17 @@ namespace DressmakerAutoSew
                 Plugin.Log.LogWarning("Place all: couldn't add the button: " + ex.Message);
             }
         }
-
-        // A clone of the game's mannequin-color button, placed to its left.
+        
+        // A clone of the game's mannequin-color button, one step to its left.
         static void MakeButton(MonoBehaviour scene)
         {
-            var picker = GameAccess.Member(scene, "mannequinColorPickerButton") as GameObject;
-            if (picker == null)
+            _button = MannequinButton.Make(scene, "AutoSewPlaceAll", "Place all cut pieces", 1, Run);
+            if (_button == null)
                 return;
-
-            _button = Object.Instantiate(picker, picker.transform.parent, false);
-            _button.name = "AutoSewPlaceAll";
-            _button.SetActive(true);
-
-            var button = _button.GetComponent<Button>();
-            if (button != null)
-            {
-                button.onClick = new Button.ButtonClickedEvent();
-                button.onClick.AddListener(Run);
-            }
-            var tooltip = _button.GetComponent("UiTooltip");
-            if (tooltip != null)
-                Object.Destroy(tooltip);
-            _button.AddComponent<AutoSewTooltip>().Text = "Place all cut pieces";
-
-            var mine = _button.transform as RectTransform;
-            var theirs = picker.transform as RectTransform;
-            var seamRip = picker.transform.parent.Find("SeamRip") as RectTransform;
-            Vector2 step = seamRip != null ? seamRip.anchoredPosition - theirs.anchoredPosition : new Vector2(125f, 0f);
-            mine.anchoredPosition = theirs.anchoredPosition - step;
-
-            SetIcon(FindDeep(_button.transform, "icon"));
-        }
-        
-        // Swaps the cloned dropper picture for one of the game's own sprites.
-        static void SetIcon(Transform icon)
-        {
-            var image = icon != null ? icon.GetComponent<Image>() : null;
-            if (image == null)
-                return;
-            foreach (Sprite sprite in Resources.FindObjectsOfTypeAll<Sprite>())
-                if (sprite.name == IconSprite)
-                {
-                    image.sprite = sprite;
-                    image.preserveAspect = true;
-                    image.transform.localScale *= 1.15f;
-                    return;
-                }
-            Plugin.Log.LogWarning("Place all: no sprite named " + IconSprite + ".");
-        }
-
-        static Transform FindDeep(Transform root, string name)
-        {
-            foreach (Transform child in root.GetComponentsInChildren<Transform>(true))
-                if (child.name == name)
-                    return child;
-            return null;
+            Sprite sprite = MannequinButton.FindSprite(IconSprite);
+            if (sprite == null)
+                Plugin.Log.LogWarning("Place all: no sprite named " + IconSprite + ".");
+            MannequinButton.SetIcon(_button, sprite, 1.15f);
         }
 
         static IEnumerator PlaceRoutine(MonoBehaviour scene, List<object> pieces)

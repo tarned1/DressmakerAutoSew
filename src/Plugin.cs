@@ -28,7 +28,7 @@ namespace DressmakerAutoSew
         /// <summary>
         /// Shown in the Mod Manager and the log. Bump it for every release.
         /// </summary>
-        public const string Version = "2.0.0";
+        public const string Version = "2.1.0";
 
         /// <summary>
         /// Auto sew speed range: 0 is the sewing machine's slowest lever position, 1 its fastest.
@@ -154,9 +154,12 @@ namespace DressmakerAutoSew
             var mannequinScene = AccessTools.TypeByName("MannequinScene");
             var mannequinUpdate = mannequinScene != null ? AccessTools.Method(mannequinScene, "Update") : null;
             if (mannequinUpdate != null)
+            {
                 TryPatch(harmony, mannequinUpdate, postfix: new HarmonyMethod(typeof(PlaceAll), nameof(PlaceAll.Tick)));
+                TryPatch(harmony, mannequinUpdate, postfix: new HarmonyMethod(typeof(RemoveAll), nameof(RemoveAll.Tick)));
+            }
             else
-                Log.LogWarning("MannequinScene was not found. Place all cannot run.");
+                Log.LogWarning("MannequinScene was not found. The mannequin buttons cannot run.");
             
             var sidebar = AccessTools.TypeByName("SidebarInventory");
             var setTab = sidebar != null ? AccessTools.Method(sidebar, "SetTab") : null;
