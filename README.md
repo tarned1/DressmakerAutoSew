@@ -16,6 +16,8 @@ A BepInEx mod for the Unity game [Dressmaker](https://store.steampowered.com/app
 | **Pattern layout** | A Layout tab in the cutting room places every pattern piece on up to three fabrics, with correct grain and no overlaps, then packs them tightly. |
 | **Cut all** | A toolbar button in the cutting room cuts every placed piece at once, with the game's scissors animation, and sends each piece back to the pattern menu as its cut finishes. |
 | **Place all** | A button on the mannequin screen puts every cut piece on the mannequin in about 3 seconds, each one coming out of the pattern menu. |
+| **Remove all** | A button on the mannequin screen takes every unstitched piece off the mannequin and back to the pattern menu, following the seam ripper's rules. |
+| **Recycle all** | A toolbar button in the cutting room sends every cut piece that isn't on the mannequin into the recycle basket, so it goes back to the menu uncut. Asks for a second click first. |
 
 Auto sew and its speed are in the pause menu under **Automation**. Everything else is a button on the screen where it's used.
 
@@ -42,8 +44,8 @@ AutoSew is a BepInEx plugin. It uses **Harmony** to hook into the game's own met
 | `SewingController.Update` | prefix (replaces the game's update while auto sew runs) | Auto sew |
 | `PersonMeasurer.Update` | postfix | Auto measure |
 | `Gear.Update` | postfix | Auto mannequin |
-| `CuttingRoom.Update` | postfix | Pattern layout, the Layout tab and the Cut all button |
-| `MannequinScene.Update` | postfix | The Place all button |
+| `CuttingRoom.Update` | postfix | Pattern layout, the Layout tab, and the Cut all and Recycle all buttons |
+| `MannequinScene.Update` | postfix | The Place all and Remove all buttons |
 | `PersonMeasurer.Update` | postfix | The Auto measure / Auto mannequin button |
 | `PauseMenu.OnEnable` / `Hide` | postfix | The Automation window |
 
@@ -100,6 +102,9 @@ src/
   PlaceBoard.cs        the Layout tab in the cutting room
   CutAll.cs            Cut all and its toolbar button
   PlaceAll.cs          Place all and its mannequin-screen button
+  RemoveAll.cs         Remove all and its mannequin-screen button
+  RecycleAll.cs        Recycle all and its toolbar button
+  MannequinButton.cs   shared helpers for the mod's buttons
   MeasureButton.cs     the button on the measuring card
   AutoSewTooltip.cs    hover text for AutoSew's buttons
   PauseMenuOptions.cs  the Automation window in the pause menu

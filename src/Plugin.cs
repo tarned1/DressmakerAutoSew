@@ -14,7 +14,7 @@ namespace DressmakerAutoSew
     {
         public const string Guid = "com.Venus.dressmaker.autosew";
         public const string Name = "Dressmaker Auto Sew";
-        public const string Version = "2.0.0";
+        public const string Version = "2.1.0";
 
         public const float SpeedMin = 0f;
         public const float SpeedMax = 1f;
@@ -100,9 +100,12 @@ namespace DressmakerAutoSew
             var mannequinScene = AccessTools.TypeByName("MannequinScene");
             var mannequinUpdate = mannequinScene != null ? AccessTools.Method(mannequinScene, "Update") : null;
             if (mannequinUpdate != null)
+            {
                 TryPatch(harmony, mannequinUpdate, postfix: new HarmonyMethod(typeof(PlaceAll), nameof(PlaceAll.Tick)));
+                TryPatch(harmony, mannequinUpdate, postfix: new HarmonyMethod(typeof(RemoveAll), nameof(RemoveAll.Tick)));
+            }
             else
-                Log.LogWarning("MannequinScene was not found. Place all cannot run.");
+                Log.LogWarning("MannequinScene was not found. The mannequin buttons cannot run.");
             
             var sidebar = AccessTools.TypeByName("SidebarInventory");
             var setTab = sidebar != null ? AccessTools.Method(sidebar, "SetTab") : null;

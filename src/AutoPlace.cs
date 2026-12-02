@@ -269,6 +269,7 @@ namespace DressmakerAutoSew
             {
                 PlaceBoard.Tick(__instance);
                 CutAll.EnsureButton(__instance);
+                RecycleAll.EnsureButton(__instance);
             }
             catch (Exception ex)
             {

@@ -147,7 +147,7 @@ namespace DressmakerAutoSew
         }
 
         // Puts the new button one step to the right of the last game button.
-        static void PlaceAfterLast(Transform bar, RectTransform mine)
+        public static void PlaceAfterLast(Transform bar, RectTransform mine)
         {
             int count = bar.childCount - 1;
             if (count < 2 || mine == null)
