@@ -144,6 +144,8 @@ namespace DressmakerAutoSew
 
         static readonly Dictionary<int, object> Assign = new Dictionary<int, object>();
         static readonly HashSet<int> Decided = new HashSet<int>();
+        // The fabric each piece was lying on the last time the mod looked; a change means it was dragged by hand.
+        static readonly Dictionary<int, object> SeenOn = new Dictionary<int, object>();
         static readonly List<Choice> Best = new List<Choice>();
 
         static string _notice = "";
@@ -288,6 +290,7 @@ namespace DressmakerAutoSew
         {
             Assign.Clear();
             Decided.Clear();
+            SeenOn.Clear();
             _notice = "";
         }
 
@@ -305,6 +308,7 @@ namespace DressmakerAutoSew
                 return;
             Assign[Id(panel)] = fabric;
             Decided.Add(Id(panel));
+            SeenOn[Id(panel)] = GameAccess.Member(panel, "lastPlacedOn");
         }
 
         public static void UseOpenFabric(List<object> patterns, object fabric)
@@ -411,6 +415,7 @@ namespace DressmakerAutoSew
                             restoredWorld.transform.position = pose.Position;
                         }
                         GameAccess.SetMember(pose.Panel, "lastPlacedOn", pose.Fabric);
+                        SeenOn[Id(pose.Panel)] = pose.Fabric;
                     }
                     catch (Exception restorePose)
                     {
@@ -448,10 +453,13 @@ namespace DressmakerAutoSew
 
             foreach (object panel in patterns)
             {
-                // A manual placement is the authoritative fabric for Optimize.
+                // A piece dragged to another fabric by hand since the mod last looked keeps that fabric;
+                // otherwise the Layout tab's choice wins.
                 object actual = GameAccess.Member(panel, "lastPlacedOn");
-                if (optimize && GameAccess.Bool(panel, "IsWorld3D") && ContainsFabric(fabrics, actual))
+                bool moved = !SeenOn.TryGetValue(Id(panel), out object seen) || !ReferenceEquals(seen, actual);
+                if (optimize && moved && GameAccess.Bool(panel, "IsWorld3D") && ContainsFabric(fabrics, actual))
                     SetPatternFabric(panel, actual);
+                SeenOn[Id(panel)] = actual;
                 if (!Assign.TryGetValue(Id(panel), out object fabric) || fabric == null || !ContainsFabric(fabrics, fabric))
                     continue;
                 chosen++;
@@ -581,6 +589,7 @@ namespace DressmakerAutoSew
                     Stamp stamp = piece.Orients[choice.Orient];
                     Put(piece, stamp, left + (choice.Col + stamp.PadX) * Cell, bottom + (choice.Row + stamp.PadY) * Cell, -0.002f - i * 0.0004f);
                     GameAccess.SetMember(piece.Panel, "lastPlacedOn", fabric);
+                    SeenOn[Id(piece.Panel)] = fabric;
                     AccessTools.Method(piece.Panel.GetType(), "SetGrainQuality")?.Invoke(piece.Panel, null);
                     if (!GameAccess.Bool(piece.Panel, "IsWorld3D")
                         || !(GameAccess.Member(piece.Panel, "WorldObj") is GameObject visibleWorld)
