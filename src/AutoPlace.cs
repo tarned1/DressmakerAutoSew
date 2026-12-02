@@ -914,14 +914,14 @@ namespace DressmakerAutoSew
                     Consider(pieces, filledOrder, filledOrder.Count, LayoutLength(pieces, filledOrder));
                 }
 
-                // The learned rule (AutoPlace.Learned.cs) gets one attempt with the same big-first order.
-                // Consider keeps it only if it beats the layouts so far, so it can never make the result worse.
-                if (first && Plugin.LearnedPlacementEntry != null && Plugin.LearnedPlacementEntry.Value)
+                // The learned rule (AutoPlace.Learned.cs) gets an attempt with every order, next to plain greedy.
+                // Consider keeps whichever is best, so it can never make the result worse.
+                if (Plugin.LearnedPlacementEntry != null && Plugin.LearnedPlacementEntry.Value && !NestTimedOut())
                 {
                     List<Choice> learned = LearnedGreedy(pieces, blocked, cols, rows, order);
-                    Plugin.Log.LogInfo("Learned placement: " + learned.Count + "/" + pieces.Count + " pieces, "
-                        + LayoutLength(pieces, learned).ToString("F2") + " m (plain greedy: " + layout.Count + ", "
-                        + LayoutLength(pieces, layout).ToString("F2") + " m), " + _nestClock.ElapsedMilliseconds + " ms");
+                    Plugin.Log.LogDebug("Learned: placed " + learned.Count + "/" + pieces.Count + ", "
+                        + LayoutLength(pieces, learned).ToString("F2") + " m (greedy " + layout.Count + ", "
+                        + LayoutLength(pieces, layout).ToString("F2") + " m) at " + _nestClock.ElapsedMilliseconds + " ms");
                     Consider(pieces, learned, learned.Count, LayoutLength(pieces, learned));
                 }
                 first = false; 
