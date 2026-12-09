@@ -16,9 +16,12 @@ namespace DressmakerAutoSew
         static GameObject _page;
         static RectTransform _list;
         static ScrollRect _scroll;
-        const int MaxFabrics = 3;
+        // Enough for any commission (one asks for 7); the list scrolls, so more rows are fine.
+        const int MaxFabrics = 10;
 
         static readonly List<object> Added = new List<object>();
+        // The dress (its state object) the tab was set up for; a different one means a new commission.
+        static object _dressState;
         static bool _open;
         static bool _seeded;
         static bool _adding;
@@ -37,25 +40,39 @@ namespace DressmakerAutoSew
         static readonly HashSet<string> OpenGroups = new HashSet<string>();
         static readonly string[] Groups = { "Blouse", "Skirt", "Collar", "Sleeves", "Other" };
 
+        // Clears everything the Layout tab remembers about the current dress.
+        static void ResetVisit()
+        {
+            Hide();
+            _seeded = false;
+            Added.Clear();
+            _adding = false;
+            _selected = 0;
+            _replace = -1;
+            _fabricsOpen = false;
+            OpenGroups.Clear();
+            _stamp = "";
+            AutoPlace.ClearVisit();
+        }
+
         public static void Tick(MonoBehaviour room)
         {
             if (!GameAccess.SceneIs("CuttingRoom"))
             {
                 if (_open || _seeded || (_tab != null && _tab.activeSelf))
-                {
-                    Hide();
-                    _seeded = false;
-                    Added.Clear();
-                    _adding = false;
-                    _selected = 0;
-                    _replace = -1;
-                    _fabricsOpen = false;
-                    OpenGroups.Clear();
-                    _stamp = "";
-                    AutoPlace.ClearVisit();
-                }
+                    ResetVisit();
                 _sidebar = null;
                 return;
+            }
+
+            // A new commission: forget the last dress's fabrics, choices and message.
+            object dress = GameAccess.Member(GameAccess.Instance("GameManager"), "activeDress");
+            object state = GameAccess.Member(dress, "state");
+            if (!ReferenceEquals(state, _dressState))
+            {
+                if (_dressState != null)
+                    ResetVisit();
+                _dressState = state;
             }
 
             _room = room;

@@ -513,6 +513,7 @@ namespace DressmakerAutoSew
                 Grid grid = Blocked(room, fabric, patterns, left, bottom, length, height, out int cols, out int rows);
                 List<Choice> seed = null;
                 float baselineLength = 0f;
+                int baselineCount = 0;
                 bool validBaseline = true;
                 if (optimize)
                 {
@@ -531,9 +532,7 @@ namespace DressmakerAutoSew
                                 unplaced++;
                         continue;
                     }
-                    validBaseline = CaptureSeed(pieces, fabric, grid, cols, rows, left, bottom, out seed, out baselineLength);
-                    if (!validBaseline)
-                        invalidLayouts++;
+                    validBaseline = CaptureSeed(pieces, fabric, grid, cols, rows, left, bottom, out seed, out baselineCount, out baselineLength);
                 }
                 // Run the search on another thread so the game keeps drawing frames.
                 List<Choice> layout = null;
@@ -570,16 +569,21 @@ namespace DressmakerAutoSew
                 grid = Blocked(room, fabric, patterns, left, bottom, length, height, out cols, out rows);
                 layout = ValidateLayout(pieces, grid, cols, rows, layout);
                 
-                if (optimize && validBaseline && !ImprovesBaseline(layout.Count, LayoutLength(pieces, layout), seed.Count, baselineLength))
+                // Never replace what's on the fabric with something worse, whether or not the grid could read it exactly.
+                if (optimize && !ImprovesBaseline(layout.Count, LayoutLength(pieces, layout), baselineCount, baselineLength))
                 {
                     // Preserve exact manual transforms, including sub-cell offsets.
                     usedByFabric[fabric] = baselineLength;
-                    unplaced += pieces.Count - seed.Count + rejected.Count;
+                    unplaced += pieces.Count - baselineCount + rejected.Count;
                     retainedFabrics++;
                     continue;
                 }
                 if (optimize)
+                {
                     improvedFabrics++;
+                    if (!validBaseline)
+                        invalidLayouts++;
+                }
                 var kept = new HashSet<int>();
                 var placedPanels = new List<object>();
                 float used = 0f;
@@ -777,9 +781,10 @@ namespace DressmakerAutoSew
         }
 
         static bool CaptureSeed(List<Piece> pieces, object fabric, Grid blocked, int cols, int rows,
-            float left, float bottom, out List<Choice> seed, out float actualLength)
+            float left, float bottom, out List<Choice> seed, out int actualCount, out float actualLength)
         {
             seed = new List<Choice>();
+            actualCount = 0;
             actualLength = 0f;
             Grid grid = blocked.Clone();
             bool valid = true;
@@ -791,6 +796,11 @@ namespace DressmakerAutoSew
                 if (!GameAccess.Bool(piece.Panel, "IsWorld3D")
                     || (placedOn != null && !ReferenceEquals(placedOn, fabric)))
                     continue;
+                // Everything that's really on this fabric counts for the baseline, even pieces the grid can't represent.
+                Extents(piece.Panel, piece.World.transform, out float minX, out float minY, out float maxX, out float maxY);
+                actualCount++;
+                actualLength = Mathf.Max(actualLength, maxX - left);
+
                 Quaternion rotation = piece.World.transform.rotation;
                 Stamp current = BuildStamp(piece.Panel, rotation);
                 if (current == null)
@@ -798,7 +808,6 @@ namespace DressmakerAutoSew
                     valid = false;
                     continue;
                 }
-                Extents(piece.Panel, piece.World.transform, out float minX, out float minY, out float maxX, out float maxY);
                 int col = Mathf.RoundToInt((minX - left) / Cell);
                 int row = Mathf.RoundToInt((minY - bottom) / Cell);
                 if (minX < left || minY < bottom || maxX > left + cols * Cell || maxY > bottom + rows * Cell
@@ -813,7 +822,6 @@ namespace DressmakerAutoSew
                 piece.Orients[orient] = current;
                 Paint(grid, current, col, row, cols, i + 2, undo);
                 seed.Add(new Choice { Piece = i, Orient = orient, Col = col, Row = row });
-                actualLength = Mathf.Max(actualLength, maxX - left);
             }
             return valid;
         }
