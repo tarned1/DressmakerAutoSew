@@ -28,7 +28,7 @@ namespace DressmakerAutoSew
         /// <summary>
         /// Shown in the Mod Manager and the log. Bump it for every release.
         /// </summary>
-        public const string Version = "2.1.1";
+        public const string Version = "2.1.2";
 
         /// <summary>
         /// Auto sew speed range: 0 is the sewing machine's slowest lever position, 1 its fastest.
@@ -53,6 +53,22 @@ namespace DressmakerAutoSew
         public static ConfigEntry<float> SpeedEntry { get; private set; }
         public static ConfigEntry<bool> MlDataEntry { get; private set; }
         public static ConfigEntry<bool> LearnedPlacementEntry { get; private set; }
+
+        /// <summary>
+        /// Interface visibility: which of the mod's buttons and tabs appear in the game. All on by default.
+        /// </summary>
+        public static ConfigEntry<bool> ShowAutoMannequin { get; private set; }
+        public static ConfigEntry<bool> ShowAutoMeasure { get; private set; }
+        public static ConfigEntry<bool> ShowLayoutTab { get; private set; }
+        public static ConfigEntry<bool> ShowCutAll { get; private set; }
+        public static ConfigEntry<bool> ShowRecycleAll { get; private set; }
+        public static ConfigEntry<bool> ShowPlaceAll { get; private set; }
+        public static ConfigEntry<bool> ShowRemoveAll { get; private set; }
+
+        /// <summary>
+        /// True if this control should be shown. A missing setting counts as "show", so nothing disappears by accident.
+        /// </summary>
+        public static bool Shows(ConfigEntry<bool> setting) => setting == null || setting.Value;
 
         /// <summary>
         /// Quick read-only switches: true when that feature is turned on.
@@ -107,6 +123,14 @@ namespace DressmakerAutoSew
                 false,
                 "For development only. When on, Solve also tries a placement rule learned with machine learning, and keeps it only if it is better.");
                 
+            ShowAutoMannequin = BindShow("AutoMannequin", "the Auto mannequin button on the measuring card");
+            ShowAutoMeasure = BindShow("AutoMeasure", "the Auto measure button on the measuring card");
+            ShowLayoutTab = BindShow("LayoutTab", "the Layout tab in the cutting room");
+            ShowCutAll = BindShow("CutAll", "the Cut all button in the cutting room");
+            ShowRecycleAll = BindShow("RecycleAll", "the Recycle all button in the cutting room");
+            ShowPlaceAll = BindShow("PlaceAll", "the Place all button on the mannequin screen");
+            ShowRemoveAll = BindShow("RemoveAll", "the Remove all button on the mannequin screen");
+
             _speed = ClampSpeed(SpeedEntry.Value);
             EnabledEntry.SettingChanged += (_, __) =>
             {
@@ -190,6 +214,15 @@ namespace DressmakerAutoSew
                 TryPatch(harmony, languageShow, postfix: new HarmonyMethod(typeof(PauseMenuOptions), nameof(PauseMenuOptions.LanguageShown)));
 
             Log.LogInfo("Auto sew is ready. Open the pause menu for the switches.");
+        }
+
+        /// <summary>
+        /// One "show this control" setting in the [Interface] section of the config, on by default.
+        /// </summary>
+        ConfigEntry<bool> BindShow(string key, string what)
+        {
+            return Config.Bind("Interface", key, true,
+                "Show " + what + ". The same switch is in the Automation menu, under Interface visibility.");
         }
 
         /// <summary>

@@ -23,6 +23,36 @@ namespace DressmakerAutoSew
         const string PanelName = "AutoSewPanel";
         const string ToggleName = "AutoSewToggle";
         const string SliderName = "AutoSewSpeedSlider";
+        const string VisibilityButtonName = "AutoSewVisibilityButton";
+        const string VisibilityRowPrefix = "AutoSewShow_";
+        const string ShowAllName = "AutoSewShowAll";
+        const string HideAllName = "AutoSewHideAll";
+        const string BackName = "AutoSewBack";
+
+        // One row of the Interface visibility page: its name, its label, and the setting it switches.
+        class VisibilityItem
+        {
+            public string Key;
+            public string Label;
+            public Func<BepInEx.Configuration.ConfigEntry<bool>> Setting;
+        }
+
+        static readonly VisibilityItem[] VisibilityItems =
+        {
+            new VisibilityItem { Key = "AutoMannequin", Label = "Auto mannequin", Setting = () => Plugin.ShowAutoMannequin },
+            new VisibilityItem { Key = "AutoMeasure", Label = "Auto measure", Setting = () => Plugin.ShowAutoMeasure },
+            new VisibilityItem { Key = "LayoutTab", Label = "Layout tab", Setting = () => Plugin.ShowLayoutTab },
+            new VisibilityItem { Key = "CutAll", Label = "Cut all", Setting = () => Plugin.ShowCutAll },
+            new VisibilityItem { Key = "RecycleAll", Label = "Recycle all", Setting = () => Plugin.ShowRecycleAll },
+            new VisibilityItem { Key = "PlaceAll", Label = "Place all", Setting = () => Plugin.ShowPlaceAll },
+            new VisibilityItem { Key = "RemoveAll", Label = "Remove all", Setting = () => Plugin.ShowRemoveAll },
+        };
+
+        static GameObject _toggleRow;
+        static GameObject _visibilityButton;
+        static readonly List<GameObject> _visibilityRows = new List<GameObject>();
+        static readonly Toggle[] _visibilityToggles = new Toggle[VisibilityItems.Length];
+        static bool _showingVisibility;
 
         /// <summary>
         /// The window's parts: the Auto sew switch, the speed slider and its row, and the window itself.
@@ -83,6 +113,9 @@ namespace DressmakerAutoSew
                     _slider.wholeNumbers = false;
                     _slider.SetValueWithoutNotify(Plugin.Speed);
                 }
+                for (int i = 0; i < VisibilityItems.Length; i++)
+                    if (_visibilityToggles[i] != null)
+                        _visibilityToggles[i].SetIsOnWithoutNotify(Plugin.Shows(VisibilityItems[i].Setting()));
                 ApplySpeedVisibility();
             }
             finally
@@ -108,7 +141,7 @@ namespace DressmakerAutoSew
 
             Transform language = FindLanguageButton(pause.transform);
             var popup = AccessTools.Field(pause.GetType(), "languagePopup")?.GetValue(pause) as Component;
-            EnsureDialog(popup, assist, music);
+            EnsureDialog(popup, assist, music, language);
             EnsureButton(language);
             PauseListScroll.Install(list);
         }
@@ -131,7 +164,7 @@ namespace DressmakerAutoSew
         /// the shade out. If it already exists, just reconnects to its parts.
         /// </summary>
         // The language button opens LanguageSelectorPopup, a dialog of its own. Automation uses a copy of that dialog.
-        static void EnsureDialog(Component popup, Toggle assist, Slider music)
+        static void EnsureDialog(Component popup, Toggle assist, Slider music, Transform language)        
         {
             if (popup == null)
             {
@@ -163,7 +196,7 @@ namespace DressmakerAutoSew
                 PrepareHolder(holder);
                 ConstrainWidth(holder);
                 AddPaper(holder);
-                BuildControls(holder, assist, music);
+                BuildControls(holder, assist, music, language);                
                 WireClose(root);
                 _dimmer = LiftDimmer(root, holder);
                 if (root.GetComponent<AutoSewGuard>() == null)
@@ -512,13 +545,58 @@ namespace DressmakerAutoSew
         }
 
         /// <summary>
-        /// Adds the Auto sew switch, the speed slider and the three feature switches.
+        /// Adds the Auto sew switch, the speed slider, and the Interface visibility row with its page.
         /// </summary>
-        static void BuildControls(Transform content, Toggle assist, Slider music)
+        static void BuildControls(Transform content, Toggle assist, Slider music, Transform language)
         {
             _toggle = BuildToggle(content, assist, ToggleName, "Auto sew", value => Plugin.SetEnabled(value));
+            _toggleRow = FindNamed(content, ToggleName)?.gameObject;
             if (music != null)
                 _slider = BuildSlider(content, music);
+            BuildVisibility(content, assist, language);
+        }
+
+        // The "Interface visibility" row, and the page it opens: seven toggles, Show all, Hide all, Back.
+        static void BuildVisibility(Transform content, Toggle assist, Transform language)
+        {
+            _visibilityRows.Clear();
+            _visibilityButton = BuildButtonRow(content, language, VisibilityButtonName, "Interface visibility", () => ShowPage(true));
+            if (_visibilityButton == null)
+                return;
+
+            for (int i = 0; i < VisibilityItems.Length; i++)
+            {
+                VisibilityItem item = VisibilityItems[i];
+                string name = VisibilityRowPrefix + item.Key;
+                _visibilityToggles[i] = BuildToggle(content, assist, name, item.Label, value =>
+                {
+                    var setting = item.Setting();
+                    if (setting != null)
+                        setting.Value = value;
+                });
+                _visibilityRows.Add(FindNamed(content, name).gameObject);
+            }
+            _visibilityRows.Add(BuildButtonRow(content, language, ShowAllName, "Show all", () => SetAll(true)));
+            _visibilityRows.Add(BuildButtonRow(content, language, HideAllName, "Hide all", () => SetAll(false)));
+            _visibilityRows.Add(BuildButtonRow(content, language, BackName, "Back", () => ShowPage(false)));
+            foreach (GameObject row in _visibilityRows)
+                row.SetActive(false);
+        }
+
+        // A full-width button row: a copy of the pause menu's Language button with a new label and click.
+        static GameObject BuildButtonRow(Transform parent, Transform language, string name, string label, UnityAction clicked)
+        {
+            if (language == null)
+                return null;
+            GameObject row = UnityEngine.Object.Instantiate(language.gameObject, parent, false);
+            row.name = name;
+            row.SetActive(true);
+            StripClick(row);
+            AdoptRow(row);
+            var button = row.GetComponent<Button>() ?? row.GetComponentInChildren<Button>(true) ?? row.AddComponent<Button>();
+            ForceLabel(row, label, null);
+            button.onClick.AddListener(clicked);
+            return row;
         }
 
         /// <summary>
@@ -531,6 +609,22 @@ namespace DressmakerAutoSew
             Transform sliderRow = FindNamed(panel, SliderName);
             _sliderRow = sliderRow != null ? sliderRow.gameObject : null;
             _slider = sliderRow != null ? sliderRow.GetComponent<Slider>() ?? sliderRow.GetComponentInChildren<Slider>(true) : null;
+            _toggleRow = toggleRow != null ? toggleRow.gameObject : null;
+            _visibilityButton = FindNamed(panel, VisibilityButtonName)?.gameObject;
+            _visibilityRows.Clear();
+            for (int i = 0; i < VisibilityItems.Length; i++)
+            {
+                Transform row = FindNamed(panel, VisibilityRowPrefix + VisibilityItems[i].Key);
+                _visibilityToggles[i] = row != null ? row.GetComponent<Toggle>() ?? row.GetComponentInChildren<Toggle>(true) : null;
+                if (row != null)
+                    _visibilityRows.Add(row.gameObject);
+            }
+            foreach (string name in new[] { ShowAllName, HideAllName, BackName })
+            {
+                Transform row = FindNamed(panel, name);
+                if (row != null)
+                    _visibilityRows.Add(row.gameObject);
+            }
         }
 
         /// <summary>
@@ -795,6 +889,7 @@ namespace DressmakerAutoSew
             }
             _panel.SetActive(true);
             _panel.transform.SetAsLastSibling();
+            ShowPage(false);
             Refresh();
             FitDialog();
         }
@@ -808,13 +903,46 @@ namespace DressmakerAutoSew
         }
 
         /// <summary>
-        /// Shows the speed slider only while Auto sew is on, and resizes the window.
+        /// Shows either the main page (Auto sew, Speed, Interface visibility) or the visibility page.
+        /// </summary>
+        static void ShowPage(bool visibility)
+        {
+            _showingVisibility = visibility;
+            SetRow(_toggleRow, !visibility);
+            SetRow(_visibilityButton, !visibility);
+            foreach (GameObject row in _visibilityRows)
+                SetRow(row, visibility);
+            ApplySpeedVisibility();
+        }
+
+        static void SetRow(GameObject row, bool on)
+        {
+            if (row != null && row.activeSelf != on)
+                row.SetActive(on);
+        }
+
+        /// <summary>
+        /// Show all / Hide all: switches every Interface visibility setting at once.
+        /// </summary>
+        static void SetAll(bool on)
+        {
+            foreach (VisibilityItem item in VisibilityItems)
+            {
+                var setting = item.Setting();
+                if (setting != null)
+                    setting.Value = on;
+            }
+            Refresh();
+        }
+
+        /// <summary>
+        /// Shows the speed slider only while Auto sew is on and the main page is showing, and resizes the window.
         /// </summary>
         static void ApplySpeedVisibility()
         {
             if (_sliderRow == null)
                 return;
-            bool show = Plugin.Enabled;
+            bool show = Plugin.Enabled && !_showingVisibility;            
             if (_sliderRow.activeSelf != show)
                 _sliderRow.SetActive(show);
             var element = _sliderRow.GetComponent<LayoutElement>();

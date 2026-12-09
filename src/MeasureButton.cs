@@ -47,6 +47,11 @@ namespace DressmakerAutoSew
                 _labeled = made;
                 _labeledText = text;
             }
+
+            // Hidden by its setting, but never while it's running: it's the only Stop button.
+            bool shown = Plugin.ManualAutomationActive
+                || Plugin.Shows(mannequin ? Plugin.ShowAutoMannequin : Plugin.ShowAutoMeasure);
+            MannequinButton.SetShown(made, shown);
         }
 
         static GameObject Make(Button confirm, Transform card)
