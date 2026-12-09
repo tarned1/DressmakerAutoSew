@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.1.1 – Layout fixes
+
+### Fixed
+- Optimize never replaces a layout with a worse one. After Solve, Optimize could sometimes drop many pieces off the fabric (for example from 41 placed to 13). It now compares against what is actually on the fabric, and keeps your layout unless the new one places more pieces or uses less fabric.
+- The Layout tab now takes up to 10 fabrics instead of 3, so commissions that ask for many fabrics can be planned in one go.
+- Starting a new commission now resets the Layout tab: the last dress's message ("Placed … patterns."), fabrics and choices no longer carry over. Going between the cutting room and the mannequin for the same dress still keeps your setup.
+
 ## 2.1.0 – Remove all and Recycle all
 
 ### New

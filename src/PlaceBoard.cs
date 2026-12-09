@@ -27,14 +27,18 @@ namespace DressmakerAutoSew
         static RectTransform _list;
         static ScrollRect _scroll;
         /// <summary>
-        /// How many fabrics one layout can use.
+        /// How many fabrics one layout can use. Enough for any commission (one asks for 7); the list scrolls.
         /// </summary>
-        const int MaxFabrics = 3;
+        const int MaxFabrics = 10;
 
         /// <summary>
         /// The fabrics chosen for this layout (at most MaxFabrics).
         /// </summary>
         static readonly List<object> Added = new List<object>();
+        /// <summary>
+        /// The dress (its state object) the tab was set up for; a different one means a new commission.
+        /// </summary>
+        static object _dressState;
         /// <summary>
         /// Menu state: whether the page is open, whether it was filled for this visit, whether the player is
         /// adding or replacing a fabric, which fabric is selected, and whether the fabric list is unfolded.
@@ -71,29 +75,45 @@ namespace DressmakerAutoSew
         static readonly string[] Groups = { "Blouse", "Skirt", "Collar", "Sleeves", "Other" };
 
         /// <summary>
+        /// Clears everything the Layout tab remembers about the current dress.
+        /// </summary>
+        static void ResetVisit()
+        {
+            Hide();
+            _seeded = false;
+            Added.Clear();
+            _adding = false;
+            _selected = 0;
+            _replace = -1;
+            _fabricsOpen = false;
+            OpenGroups.Clear();
+            _stamp = "";
+            AutoPlace.ClearVisit();
+        }
+
+        /// <summary>
         /// Called every frame from AutoPlace.Tick. Outside the cutting room (or with the feature off) it hides
-        /// the tab and resets everything. Inside, it creates the tab and page once, fills in the starting
-        /// fabric, and rebuilds the page only when it is marked dirty.
+        /// the tab and resets everything; a new commission resets it too. Inside, it creates the tab and page
+        /// once, fills in the starting fabric, and rebuilds the page only when it is marked dirty.
         /// </summary>
         public static void Tick(MonoBehaviour room)
         {
             if (!GameAccess.SceneIs("CuttingRoom"))
             {
                 if (_open || _seeded || (_tab != null && _tab.activeSelf))
-                {
-                    Hide();
-                    _seeded = false;
-                    Added.Clear();
-                    _adding = false;
-                    _selected = 0;
-                    _replace = -1;
-                    _fabricsOpen = false;
-                    OpenGroups.Clear();
-                    _stamp = "";
-                    AutoPlace.ClearVisit();
-                }
+                    ResetVisit();
                 _sidebar = null;
                 return;
+            }
+
+            // A new commission: forget the last dress's fabrics, choices and message.
+            object dress = GameAccess.Member(GameAccess.Instance("GameManager"), "activeDress");
+            object state = GameAccess.Member(dress, "state");
+            if (!ReferenceEquals(state, _dressState))
+            {
+                if (_dressState != null)
+                    ResetVisit();
+                _dressState = state;
             }
 
             _room = room;
