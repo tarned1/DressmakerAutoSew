@@ -57,8 +57,7 @@ namespace DressmakerAutoSew
 
         public static void Tick(MonoBehaviour room)
         {
-            if (!GameAccess.SceneIs("CuttingRoom"))
-            {
+            if (!GameAccess.SceneIs("CuttingRoom") || !Plugin.Shows(Plugin.ShowLayoutTab))            {
                 if (_open || _seeded || (_tab != null && _tab.activeSelf))
                     ResetVisit();
                 _sidebar = null;
@@ -106,8 +105,7 @@ namespace DressmakerAutoSew
 
         public static void TabsChanged()
         {
-            bool show = GameAccess.SceneIs("CuttingRoom");
-            if (_tab != null)
+            bool show = GameAccess.SceneIs("CuttingRoom") && Plugin.Shows(Plugin.ShowLayoutTab);            if (_tab != null)
                 _tab.SetActive(show);
             if (!show)
             {

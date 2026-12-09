@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.1.2 – Interface visibility
+
+### New
+- **Interface visibility.** A new page in the Automation window lets you choose which of AutoSew's controls appear in the game: Auto mannequin, Auto measure, the Layout tab, Cut all, Recycle all, Place all and Remove all. Untick one and it disappears right away; tick it to bring it back. Show all and Hide all switch everything at once. Everything is shown by default.
+
 ## 2.1.1 – Layout fixes
 
 ### Fixed

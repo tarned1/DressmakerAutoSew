@@ -48,7 +48,12 @@ namespace DressmakerAutoSew
         // Runs every frame on the mannequin screen (hooked in Plugin.cs). Adds the button once per visit.
         public static void Tick(MonoBehaviour __instance)
         {
-            if (_button != null || _buttonFailed)
+            if (_button != null)
+            {
+                MannequinButton.SetShown(_button, Plugin.Shows(Plugin.ShowRemoveAll));
+                return;
+            }
+            if (_buttonFailed)
                 return;
             try
             {

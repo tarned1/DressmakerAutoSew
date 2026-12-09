@@ -92,5 +92,12 @@ namespace DressmakerAutoSew
             if (sound != null && play != null)
                 play.Invoke(null, new[] { sound });
         }
+        
+        // Shows or hides one of the mod's controls; touches it only when that actually changes.
+        public static void SetShown(GameObject control, bool shown)
+        {
+            if (control != null && control.activeSelf != shown)
+                control.SetActive(shown);
+        }
     }
 }

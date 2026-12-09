@@ -21,6 +21,8 @@ A BepInEx mod for the Unity game [Dressmaker](https://store.steampowered.com/app
 
 Auto sew and its speed are in the pause menu under **Automation**. Everything else is a button on the screen where it's used.
 
+Don't want a button or the Layout tab? Pause menu → **Automation** → **Interface visibility** lets you hide any of AutoSew's controls, and bring them back the same way.
+
 ## Installation
 
 | Download | For | Requirements |

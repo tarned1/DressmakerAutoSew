@@ -92,7 +92,10 @@ namespace DressmakerAutoSew
         public static void EnsureButton(MonoBehaviour room)
         {
             if (_button != null)
+            {
+                MannequinButton.SetShown(_button, Plugin.Shows(Plugin.ShowCutAll));
                 return;
+            }
             object field = GameAccess.Member(room, "discardFabricButton");
             Transform discard = field is Component component ? component.transform : (field as GameObject)?.transform;
             Transform bar = discard?.parent;

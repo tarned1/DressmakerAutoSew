@@ -66,6 +66,7 @@ namespace DressmakerAutoSew
         {
             if (_button == null)
                 MakeButton(room);
+            MannequinButton.SetShown(_button, Plugin.Shows(Plugin.ShowRecycleAll));
             if (_armedUntil > 0f && Time.time > _armedUntil)
                 Disarm();
             if (_resetTipAt > 0f && Time.time > _resetTipAt)
