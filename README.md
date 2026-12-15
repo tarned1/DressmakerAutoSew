@@ -65,6 +65,17 @@ The layout problem, packing irregular shapes onto fabric, is a form of 2D nestin
 
 The search runs on a **background thread**, so the game keeps running while it works. Everything that touches Unity objects stays on the main thread.
 
+#### Complexity
+
+With *n* pieces, *r* allowed orientations per piece, *G* grid cells in the used part of the fabric, *a* candidate corners (anchors), and *s* cells in a piece's stamp:
+
+- **Finding anchors** is one scan over the used columns: O(*G*).
+- **Placing one piece** tries every orientation at every anchor. A cheap probe checks about 16 sampled cells first, and only candidates that pass get the full O(*s*) check, so the worst case is O(*G* + *r*·*a*·*s*).
+- **One greedy pass** places all pieces: O(*n*·(*G* + *r*·*a*·*s*)).
+- **The whole search** runs *k* piece orders (80 for small dresses, 12 for medium, 6 for large), then the improve and settle passes, which cost about the same as a few more greedy passes.
+
+Because the exact problem is NP-hard, the search also has a time budget: 4 s, growing with the number of pieces up to 10 s. It keeps the best layout found when time runs out.
+
 ## Performance work
 
 Measured on a 28-piece dress on a 7.6 m bolt. Each row is one problem found by profiling with timing logs.
@@ -108,7 +119,7 @@ src/
   RecycleAll.cs        Recycle all and its toolbar button
   MannequinButton.cs   shared helpers for the mod's buttons
   MeasureButton.cs     the button on the measuring card
-  AutoSewTooltip.cs    hover text for AutoSew's buttons
+  AutoSewToolTip.cs    hover text for AutoSew's buttons
   PauseMenuOptions.cs  the Automation window in the pause menu
 vortex/                Vortex extension for Dressmaker
 ```
@@ -123,3 +134,7 @@ vortex/                Vortex extension for Dressmaker
 - Thanks to the players on Nexus whose detailed bug reports made many of these fixes possible.
 
 AutoSew is an unofficial fan-made mod and is not affiliated with the developers of Dressmaker.
+
+## License
+
+[MIT](LICENSE)
