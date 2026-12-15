@@ -4,7 +4,7 @@ A BepInEx mod for the Unity game [Dressmaker](https://store.steampowered.com/app
 
 **Download:** [Nexus Mods](https://www.nexusmods.com/dressmaker/mods/56) · **Changelog:** [CHANGELOG.md](CHANGELOG.md)
 
-<!-- TODO: add a GIF of Solve placing the pieces here -->
+![Solve lays out 17 pattern pieces on the fabric, then Cut all cuts them out](docs/autosew-layout.gif)
 
 ## Features
 
