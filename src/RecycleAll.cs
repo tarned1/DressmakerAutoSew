@@ -114,13 +114,17 @@ namespace DressmakerAutoSew
 
             Transform icon = MannequinButton.FindDeep(_button.transform, "SeamsVisible");
             Image image = icon != null ? icon.GetComponent<Image>() : null;
-            Sprite bin = BinSprite();
+            Sprite bin = Icons.Get(Icons.RecycleAll);
+            if (bin == null)
+                bin = BinSprite();
             if (image == null || bin == null)
                 Plugin.Log.LogWarning("Recycle all: couldn't set the bin's picture.");
             else
             {
                 image.sprite = bin;
                 image.preserveAspect = true;
+                image.transform.localScale *= 0.85f;
+                image.rectTransform.anchoredPosition += new Vector2(0f, 2f);
             }
             CutAll.PlaceAfterLast(bar, _button.transform as RectTransform);
         }

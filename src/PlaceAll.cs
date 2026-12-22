@@ -68,10 +68,16 @@ namespace DressmakerAutoSew
             _button = MannequinButton.Make(scene, "AutoSewPlaceAll", "Place all cut pieces", 1, Run);
             if (_button == null)
                 return;
-            Sprite sprite = MannequinButton.FindSprite(IconSprite);
+            Sprite sprite = Icons.Get(Icons.PlaceAll);
+            float scale = 0.8f;
             if (sprite == null)
-                Plugin.Log.LogWarning("Place all: no sprite named " + IconSprite + ".");
-            MannequinButton.SetIcon(_button, sprite, 1.15f);
+            {
+                sprite = MannequinButton.FindSprite(IconSprite);
+                scale = 1.15f;
+                if (sprite == null)
+                    Plugin.Log.LogWarning("Place all: no sprite named " + IconSprite + ".");
+            }
+            MannequinButton.SetIcon(_button, sprite, scale);
         }
 
         static IEnumerator PlaceRoutine(MonoBehaviour scene, List<object> pieces)
