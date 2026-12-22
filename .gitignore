@@ -6,3 +6,6 @@ game-unhook-backup/
 .idea/
 AutoSew-*
 BepInEx_win_x64_5.4.23.5/
+0001-README-complexity-section-MIT-license-fix-ToolTip-fi.patch
+.gitignore
+0002-README-add-GIF-of-Solve-and-Cut-all.patch

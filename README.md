@@ -131,10 +131,11 @@ vortex/                Vortex extension for Dressmaker
 ## Credits
 
 - Built with [BepInEx](https://github.com/BepInEx/BepInEx) and [HarmonyX](https://github.com/BepInEx/HarmonyX).
+- Icon illustrations by 老舗のきんたま屋さん. The icons are used with permission and are not covered by the MIT license.
 - Thanks to the players on Nexus whose detailed bug reports made many of these fixes possible.
 
 AutoSew is an unofficial fan-made mod and is not affiliated with the developers of Dressmaker.
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE), except the icon illustrations in `assets/icons/` (see Credits).

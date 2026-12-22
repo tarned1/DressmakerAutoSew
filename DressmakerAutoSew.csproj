@@ -58,9 +58,12 @@
       <HintPath>$(DressmakerManaged)/UnityEngine.TextRenderingModule.dll</HintPath>
       <Private>false</Private>
     </Reference>
-    <Reference Include="UnityEngine.IMGUIModule">
-      <HintPath>$(DressmakerManaged)/UnityEngine.IMGUIModule.dll</HintPath>
+    <Reference Include="UnityEngine.ImageConversionModule">
+      <HintPath>$(DressmakerManaged)/UnityEngine.ImageConversionModule.dll</HintPath>
       <Private>false</Private>
     </Reference>
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="assets\icons\*.png" LogicalName="DressmakerAutoSew.Icons.%(Filename).png" />
   </ItemGroup>
 </Project>
