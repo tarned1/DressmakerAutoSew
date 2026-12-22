@@ -311,6 +311,7 @@ namespace DressmakerAutoSew
             SetActive(GameAccess.Member(sidebar, "accessoryParent"), false);
             SetActive(GameAccess.Member(sidebar, "filterButton"), false);
             SetActive(GameAccess.Member(sidebar, "blankIndicator"), false);
+            MannequinButton.PlaySound("inventoryTabSwitch");
             _page.SetActive(true);
             _page.transform.SetAsLastSibling();
             _open = true;
@@ -586,6 +587,7 @@ namespace DressmakerAutoSew
                 AutoPlace.Run(_room, game, new List<object>(Added), patterns, show);
                 _stamp = "";
             }, null);
+
 
             Row(template, null, "Optimize", "", false, () =>
             {
@@ -1577,16 +1579,25 @@ namespace DressmakerAutoSew
         }
 
         /// <summary>
-        /// Shows a tab as selected or not, using the game's own SetState method.
+        /// Shows a sidebar tab as selected (light) or not (brown), using the game's own tab script on it.
         /// </summary>
         static void SetTabState(object tab, bool selected)
         {
-            var component = tab as Component;
-            if (component == null && tab is GameObject game)
-                component = game.GetComponent<MonoBehaviour>();
-            if (component == null)
+            GameObject root = tab is Component component ? component.gameObject : tab as GameObject;
+            if (root == null)
                 return;
-            AccessTools.Method(component.GetType(), "SetState")?.Invoke(component, new object[] { selected });
+            foreach (MonoBehaviour behaviour in root.GetComponents<MonoBehaviour>())
+            {
+                if (behaviour == null)
+                    continue;
+                MethodInfo setState = behaviour.GetType().GetMethod("SetState",
+                    BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic, null, new[] { typeof(bool) }, null);
+                ParameterInfo[] parameters = setState?.GetParameters();
+                if (parameters == null || parameters.Length != 1 || parameters[0].ParameterType != typeof(bool))
+                    continue;
+                setState.Invoke(behaviour, new object[] { selected });
+                return;
+            }
         }
 
         /// <summary>

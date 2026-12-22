@@ -115,7 +115,17 @@ namespace DressmakerAutoSew
                 Object.Destroy(tooltip);
             _button.AddComponent<AutoSewTooltip>().Text = "Cut all placed pieces";
             
-            DoubleIcon(FindDeep(_button.transform, "SeamsVisible"));
+            Transform icon = FindDeep(_button.transform, "SeamsVisible");
+            Image image = icon != null ? icon.GetComponent<Image>() : null;
+            Sprite custom = Icons.Get(Icons.CutAll);
+            if (image != null && custom != null)
+            {
+                image.sprite = custom;
+                image.preserveAspect = true;
+                image.transform.localScale *= 0.85f;
+            }
+            else
+                DoubleIcon(icon);
             PlaceAfterLast(bar, _button.transform as RectTransform);
         }
         
