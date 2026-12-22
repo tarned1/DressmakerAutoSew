@@ -14,7 +14,7 @@ namespace DressmakerAutoSew
     {
         public const string Guid = "com.Venus.dressmaker.autosew";
         public const string Name = "Dressmaker Auto Sew";
-        public const string Version = "2.1.2";
+        public const string Version = "2.2.0";
 
         public const float SpeedMin = 0f;
         public const float SpeedMax = 1f;

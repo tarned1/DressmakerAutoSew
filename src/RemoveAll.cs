@@ -70,8 +70,12 @@ namespace DressmakerAutoSew
         static void MakeButton(MonoBehaviour scene)
         {
             _button = MannequinButton.Make(scene, "AutoSewRemoveAll", "Return unstitched pieces to the menu", 2, Run);
-            if (_button == null)
+            Sprite custom = Icons.Get(Icons.RemoveAll);
+            if (custom != null)
+            {
+                MannequinButton.SetIcon(_button, custom, 0.8f);
                 return;
+            }
             Transform seamRip = _button.transform.parent.Find("SeamRip");
             Transform icon = seamRip != null ? MannequinButton.FindDeep(seamRip, "icon") : null;
             Image image = icon != null ? icon.GetComponent<Image>() : null;
