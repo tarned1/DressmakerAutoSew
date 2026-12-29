@@ -126,7 +126,7 @@ vortex/                Vortex extension for Dressmaker
 
 ## Roadmap
 
-- **Refactor** (in progress on the `refactor` branch): split `AutoPlace.cs` into solver, placement and UI parts, keep all game field names in one place, and add tests for the solver.
+- **Learned placement** (in progress on the `ml-data` branch): train a model on finished layouts so Pattern layout can place pieces faster and pack them tighter. The current solver stays as the fallback.
 
 ## Credits
 
